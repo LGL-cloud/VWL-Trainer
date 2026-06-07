@@ -1,0 +1,318 @@
+{
+  "title": "Buchfuehrungsklausur Vorschlag",
+  "accounts": {
+    "2000": "Handelswarenbestand",
+    "2400": "Forderungen aus Lieferungen und Leistungen",
+    "2600": "Vorsteuer (19 %)",
+    "2800": "Hamburger Sparkasse",
+    "2880": "Kasse",
+    "4400": "Verbindlichkeiten aus Lieferungen und Leistungen",
+    "4800": "Umsatzsteuer (19 %)",
+    "5100": "Umsatzerloese",
+    "6080": "Aufwendungen fuer Handelsware"
+  },
+  "tasks": [
+    {
+      "nr": "1",
+      "points": 8,
+      "text": "Einkauf von Handelsware auf Ziel: 2.400,00 EUR netto zuzueglich 19 % Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "6080",
+          "account_name": "Aufwendungen fuer Handelsware",
+          "side": "Soll",
+          "amount": 2400.0
+        },
+        {
+          "account": "2600",
+          "account_name": "Vorsteuer (19 %)",
+          "side": "Soll",
+          "amount": 456.0
+        },
+        {
+          "account": "4400",
+          "account_name": "Verbindlichkeiten aus Lieferungen und Leistungen",
+          "side": "Haben",
+          "amount": 2856.0
+        }
+      ]
+    },
+    {
+      "nr": "2",
+      "points": 8,
+      "text": "Barverkauf von Handelsware: 952,00 EUR brutto inklusive 19 % Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "2880",
+          "account_name": "Kasse",
+          "side": "Soll",
+          "amount": 952.0
+        },
+        {
+          "account": "5100",
+          "account_name": "Umsatzerloese",
+          "side": "Haben",
+          "amount": 800.0
+        },
+        {
+          "account": "4800",
+          "account_name": "Umsatzsteuer (19 %)",
+          "side": "Haben",
+          "amount": 152.0
+        }
+      ]
+    },
+    {
+      "nr": "3",
+      "points": 6,
+      "text": "Begleichung einer Lieferantenrechnung per Bankueberweisung: 1.428,00 EUR. Es erfolgt keine erneute Umsatzsteuerbuchung.",
+      "note": "",
+      "postings": [
+        {
+          "account": "4400",
+          "account_name": "Verbindlichkeiten aus Lieferungen und Leistungen",
+          "side": "Soll",
+          "amount": 1428.0
+        },
+        {
+          "account": "2800",
+          "account_name": "Hamburger Sparkasse",
+          "side": "Haben",
+          "amount": 1428.0
+        }
+      ]
+    },
+    {
+      "nr": "4",
+      "points": 8,
+      "text": "Ausgangsrechnung an einen Kunden fuer Handelsware: 5.000,00 EUR netto zuzueglich 19 % Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "2400",
+          "account_name": "Forderungen aus Lieferungen und Leistungen",
+          "side": "Soll",
+          "amount": 5950.0
+        },
+        {
+          "account": "5100",
+          "account_name": "Umsatzerloese",
+          "side": "Haben",
+          "amount": 5000.0
+        },
+        {
+          "account": "4800",
+          "account_name": "Umsatzsteuer (19 %)",
+          "side": "Haben",
+          "amount": 950.0
+        }
+      ]
+    },
+    {
+      "nr": "5",
+      "points": 6,
+      "text": "Ein Kunde ueberweist eine offene Rechnung: 2.380,00 EUR. Es erfolgt keine erneute Umsatzsteuerbuchung.",
+      "note": "",
+      "postings": [
+        {
+          "account": "2800",
+          "account_name": "Hamburger Sparkasse",
+          "side": "Soll",
+          "amount": 2380.0
+        },
+        {
+          "account": "2400",
+          "account_name": "Forderungen aus Lieferungen und Leistungen",
+          "side": "Haben",
+          "amount": 2380.0
+        }
+      ]
+    },
+    {
+      "nr": "6",
+      "points": 8,
+      "text": "Einkauf von Handelsware gegen Bankueberweisung: 1.700,00 EUR netto zuzueglich 19 % Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "6080",
+          "account_name": "Aufwendungen fuer Handelsware",
+          "side": "Soll",
+          "amount": 1700.0
+        },
+        {
+          "account": "2600",
+          "account_name": "Vorsteuer (19 %)",
+          "side": "Soll",
+          "amount": 323.0
+        },
+        {
+          "account": "2800",
+          "account_name": "Hamburger Sparkasse",
+          "side": "Haben",
+          "amount": 2023.0
+        }
+      ]
+    },
+    {
+      "nr": "7",
+      "points": 8,
+      "text": "Barverkauf von Handelsware: 1.785,00 EUR brutto inklusive 19 % Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "2880",
+          "account_name": "Kasse",
+          "side": "Soll",
+          "amount": 1785.0
+        },
+        {
+          "account": "5100",
+          "account_name": "Umsatzerloese",
+          "side": "Haben",
+          "amount": 1500.0
+        },
+        {
+          "account": "4800",
+          "account_name": "Umsatzsteuer (19 %)",
+          "side": "Haben",
+          "amount": 285.0
+        }
+      ]
+    },
+    {
+      "nr": "8",
+      "points": 8,
+      "text": "Einkauf von Handelsware auf Ziel: 3.600,00 EUR netto zuzueglich 19 % Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "6080",
+          "account_name": "Aufwendungen fuer Handelsware",
+          "side": "Soll",
+          "amount": 3600.0
+        },
+        {
+          "account": "2600",
+          "account_name": "Vorsteuer (19 %)",
+          "side": "Soll",
+          "amount": 684.0
+        },
+        {
+          "account": "4400",
+          "account_name": "Verbindlichkeiten aus Lieferungen und Leistungen",
+          "side": "Haben",
+          "amount": 4284.0
+        }
+      ]
+    },
+    {
+      "nr": "9",
+      "points": 8,
+      "text": "Ausgangsrechnung an Kunden: 4.760,00 EUR brutto inklusive 19 % Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "2400",
+          "account_name": "Forderungen aus Lieferungen und Leistungen",
+          "side": "Soll",
+          "amount": 4760.0
+        },
+        {
+          "account": "5100",
+          "account_name": "Umsatzerloese",
+          "side": "Haben",
+          "amount": 4000.0
+        },
+        {
+          "account": "4800",
+          "account_name": "Umsatzsteuer (19 %)",
+          "side": "Haben",
+          "amount": 760.0
+        }
+      ]
+    },
+    {
+      "nr": "10",
+      "points": 6,
+      "text": "Ein Kunde bezahlt bar eine offene Forderung: 595,00 EUR. Es erfolgt keine erneute Umsatzsteuerbuchung.",
+      "note": "",
+      "postings": [
+        {
+          "account": "2880",
+          "account_name": "Kasse",
+          "side": "Soll",
+          "amount": 595.0
+        },
+        {
+          "account": "2400",
+          "account_name": "Forderungen aus Lieferungen und Leistungen",
+          "side": "Haben",
+          "amount": 595.0
+        }
+      ]
+    },
+    {
+      "nr": "11",
+      "points": 6,
+      "text": "Lieferantenrechnung wird per Bankueberweisung bezahlt: 4.284,00 EUR. Es erfolgt keine erneute Umsatzsteuerbuchung.",
+      "note": "",
+      "postings": [
+        {
+          "account": "4400",
+          "account_name": "Verbindlichkeiten aus Lieferungen und Leistungen",
+          "side": "Soll",
+          "amount": 4284.0
+        },
+        {
+          "account": "2800",
+          "account_name": "Hamburger Sparkasse",
+          "side": "Haben",
+          "amount": 4284.0
+        }
+      ]
+    },
+    {
+      "nr": "12",
+      "points": 6,
+      "text": "Kassenbestand wird auf das Bankkonto eingezahlt: 1.200,00 EUR. Keine Umsatzsteuer.",
+      "note": "",
+      "postings": [
+        {
+          "account": "2800",
+          "account_name": "Hamburger Sparkasse",
+          "side": "Soll",
+          "amount": 1200.0
+        },
+        {
+          "account": "2880",
+          "account_name": "Kasse",
+          "side": "Haben",
+          "amount": 1200.0
+        }
+      ]
+    },
+    {
+      "nr": "13",
+      "points": 14,
+      "text": "Inventur Handelswaren: Anfangsbestand 18.000,00 EUR, Zugaenge laut Konto 6080: 11.700,00 EUR, Schlussbestand laut Inventur 15.600,00 EUR. Ermitteln und buchen Sie die Bestandsveraenderung.",
+      "note": "Rechenaufgabe: Bestandsminderung = 18.000 + 11.700 - 15.600 = 14.100 EUR. Buchung fuer Bestandsminderung: 6080 an Handelswarenbestand. Das Konto Handelswarenbestand wird hier nur als didaktisches Abschlusskonto benannt.",
+      "postings": [
+        {
+          "account": "6080",
+          "account_name": "Aufwendungen fuer Handelsware",
+          "side": "Soll",
+          "amount": 14100.0
+        },
+        {
+          "account": "2000",
+          "account_name": "Handelswarenbestand",
+          "side": "Haben",
+          "amount": 14100.0
+        }
+      ]
+    }
+  ]
+}

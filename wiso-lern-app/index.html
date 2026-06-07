@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WiSo Lern-App: Markt, Güter, Prinzipien</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Lernbereiche">
+        <div class="brand">
+          <span class="brand-mark">W</span>
+          <div>
+            <h1>WiSo Trainer</h1>
+            <p>Markt, Güter & Wirtschaften</p>
+          </div>
+        </div>
+        <nav class="topic-nav" id="topicNav"></nav>
+        <div class="progress-box">
+          <div class="progress-label">
+            <span>Lernfortschritt</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Prüfungsvorbereitung Wirtschaft</p>
+            <h2>Begriffe verstehen, Beispiele erkennen, sicher üben.</h2>
+          </div>
+          <div class="hero-actions" role="tablist" aria-label="Ansichten">
+            <button class="view-tab active" data-view="learn" type="button">Leittext</button>
+            <button class="view-tab" data-view="cards" type="button">Karten</button>
+            <button class="view-tab" data-view="quiz" type="button">Quiz</button>
+            <button class="view-tab" data-view="practice" type="button">Übungen</button>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel primary-panel" id="learnView"></article>
+          <article class="panel hidden" id="cardsView"></article>
+          <article class="panel hidden" id="quizView"></article>
+          <article class="panel hidden" id="practiceView"></article>
+
+          <aside class="panel summary-panel">
+            <h3>Merkkasten</h3>
+            <div id="summaryBox"></div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <nav class="trainer-switcher" aria-label="Trainer wechseln">
+      <a aria-current="page" href="./index.html">WiSo</a>
+      <a href="../marktmodell-trainer/index.html">Marktmodell</a>
+      <a href="../preis-mengen-quiz-app/index.html">Preis-Mengen</a>
+      <a href="../vwl-kurventrainer/index.html">Kurven</a>
+    </nav>
+
+    <script src="app.js"></script>
+  </body>
+</html>

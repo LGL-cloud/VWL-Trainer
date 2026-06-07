@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VWL Kurventrainer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f4;
+      --panel: #ffffff;
+      --ink: #17211c;
+      --muted: #5a665f;
+      --line: #d7ded8;
+      --demand: #2364aa;
+      --supply: #b44d12;
+      --ok: #1f7a4d;
+      --bad: #b3261e;
+      --focus: #007c89;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding-bottom: 5rem;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .trainer-switcher {
+      position: fixed;
+      left: 50%;
+      bottom: 0.85rem;
+      z-index: 20;
+      transform: translateX(-50%);
+      width: min(43rem, calc(100% - 1.4rem));
+      padding: 0.45rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 14px 34px rgba(23, 33, 28, 0.16);
+      backdrop-filter: blur(14px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .trainer-switcher a {
+      min-height: 2.55rem;
+      border-radius: 6px;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .trainer-switcher a:hover,
+    .trainer-switcher a[aria-current="page"] {
+      background: var(--focus);
+      color: white;
+    }
+
+    header {
+      background: #184832;
+      color: white;
+      padding: 18px clamp(16px, 4vw, 42px);
+      border-bottom: 4px solid #d49b2a;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.2vw, 2rem);
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #dfece5;
+      font-size: 0.98rem;
+    }
+
+    main {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 18px clamp(12px, 3vw, 28px) 28px;
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(280px, 380px);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .workbench,
+    .side {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(23, 33, 28, 0.06);
+    }
+
+    .workbench {
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .graph-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.32;
+      min-height: 340px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fbfcfb;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas.dragging {
+      cursor: grabbing;
+    }
+
+    .side {
+      padding: 16px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+    }
+
+    .task {
+      min-height: 142px;
+      padding: 14px;
+      border-radius: 6px;
+      background: #eef5f0;
+      border: 1px solid #cddcd2;
+      line-height: 1.45;
+    }
+
+    .market {
+      margin: 0 0 7px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .prompt {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .label-demand,
+    .label-supply {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .label-demand {
+      color: var(--demand);
+    }
+
+    .label-supply {
+      color: var(--supply);
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid #b9c5bd;
+      border-radius: 6px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--focus);
+      background: #f0f7f7;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(0, 124, 137, 0.35);
+      outline-offset: 2px;
+    }
+
+    .primary {
+      background: var(--focus);
+      color: white;
+      border-color: var(--focus);
+    }
+
+    .primary:hover {
+      background: #006b76;
+      border-color: #006b76;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .status {
+      min-height: 84px;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .status.ok {
+      color: var(--ok);
+      border-color: #8bc3a6;
+      background: #edf8f2;
+    }
+
+    .status.bad {
+      color: var(--bad);
+      border-color: #e2aaa6;
+      background: #fff1ef;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 3px;
+    }
+
+    .fact strong {
+      display: block;
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 4px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .demand {
+      color: var(--demand);
+    }
+
+    .supply {
+      color: var(--supply);
+    }
+
+    .equilibrium {
+      color: #355247;
+    }
+
+    .tiny {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .graph-wrap {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .actions,
+      .facts {
+        grid-template-columns: 1fr;
+      }
+
+      .control-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .control-row > span {
+        grid-column: 1 / -1;
+      }
+
+      .trainer-switcher {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VWL-Kurventrainer</h1>
+    <p class="subtitle">Nachfrage und Angebot verschieben, neues Gleichgewicht prüfen.</p>
+  </header>
+
+  <main>
+    <section class="workbench" aria-label="Koordinatensystem">
+      <div class="graph-wrap">
+        <canvas id="graph" width="920" height="700" aria-label="Marktdiagramm mit Angebots- und Nachfragekurve"></canvas>
+      </div>
+      <div class="legend" aria-label="Legende">
+        <span class="key demand"><span class="swatch"></span> Nachfrage</span>
+        <span class="key supply"><span class="swatch"></span> Angebot</span>
+        <span class="key equilibrium"><span class="swatch"></span> Gleichgewicht</span>
+      </div>
+      <p class="tiny">Tipp: Kurven lassen sich direkt im Diagramm waagerecht ziehen. Alternativ nutzt du die Pfeiltasten unten.</p>
+    </section>
+
+    <aside class="side">
+      <h2>Aufgabe</h2>
+      <div class="task">
+        <p class="market" id="market">Markt</p>
+        <p class="prompt" id="prompt">Aufgabe wird geladen.</p>
+      </div>
+
+      <div class="facts" aria-label="Aktuelle Werte">
+        <div class="fact"><span>Preis</span><strong id="price">-</strong></div>
+        <div class="fact"><span>Menge</span><strong id="quantity">-</strong></div>
+        <div class="fact"><span>Versuch</span><strong id="score">0 / 0</strong></div>
+      </div>
+
+      <div class="controls" aria-label="Kurven verschieben">
+        <div class="control-row">
+          <span class="label-demand">Nachfrage</span>
+          <button type="button" data-move="demand:-1" aria-label="Nachfrage nach links verschieben">←</button>
+          <button type="button" data-move="demand:1" aria-label="Nachfrage nach rechts verschieben">→</button>
+        </div>
+        <div class="control-row">
+          <span class="label-supply">Angebot</span>
+          <button type="button" data-move="supply:-1" aria-label="Angebot nach links verschieben">←</button>
+          <button type="button" data-move="supply:1" aria-label="Angebot nach rechts verschieben">→</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="check" class="primary">Prüfen</button>
+        <button type="button" id="reset">Zurücksetzen</button>
+        <button type="button" id="solution" class="wide">Lösung anzeigen</button>
+        <button type="button" id="next" class="wide">Neue Aufgabe</button>
+      </div>
+
+      <div id="status" class="status" role="status">Verschiebe genau die Kurve, die sich durch den Schock verändert.</div>
+    </aside>
+  </main>
+
+  <nav class="trainer-switcher" aria-label="Trainer wechseln">
+    <a href="../wiso-lern-app/index.html">WiSo</a>
+    <a href="../marktmodell-trainer/index.html">Marktmodell</a>
+    <a href="../preis-mengen-quiz-app/index.html">Preis-Mengen</a>
+    <a aria-current="page" href="./index.html">Kurven</a>
+  </nav>
+
+  <script>
+    const tasks = [
+      {
+        market: "Markt für Fahrräder",
+        text: "Ein Fitness-Trend macht Fahrräder beliebter. Welche Kurve verschiebt sich?",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Erdbeeren",
+        text: "Frost zerstört einen Teil der Ernte. Stelle die Marktreaktion dar.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für E-Books",
+        text: "Viele Leser wechseln zu Hörbüchern. Was passiert mit der Nachfrage nach E-Books?",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Solarmodule",
+        text: "Neue Maschinen senken die Produktionskosten deutlich.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Benzin",
+        text: "Mehr Menschen arbeiten dauerhaft im Homeoffice und fahren weniger Auto.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Kaffee",
+        text: "Ein wichtiger Anbieter bringt bessere Erntetechnik auf den Markt.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Winterjacken",
+        text: "Der Wetterdienst kündigt einen sehr kalten Winter an.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Butter",
+        text: "Die Futterkosten für Milchkühe steigen stark.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Kinokarten",
+        text: "Ein neuer Blockbuster kommt in die Kinos und viele Menschen möchten ihn sehen.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Regenschirme",
+        text: "Für die nächste Woche wird Dauerregen vorhergesagt.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Speiseeis",
+        text: "Der Sommer ist ungewöhnlich kalt und verregnet.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Tablets",
+        text: "Ein neuer Hersteller tritt in den Markt ein und produziert große Mengen.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Weizen",
+        text: "Eine Dürre verringert die Erntemenge.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Zugreisen",
+        text: "Benzin wird deutlich teurer, viele Menschen suchen Alternativen zum Auto.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für DVD-Player",
+        text: "Streamingdienste ersetzen immer häufiger DVDs.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Möbel",
+        text: "Holzpreise steigen stark und verteuern die Herstellung.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Smartphones",
+        text: "Neue Produktionsroboter senken die Herstellungskosten.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Bio-Gemüse",
+        text: "Ein Ernährungsbericht empfiehlt stärker den Kauf von Bio-Produkten.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Flugreisen",
+        text: "Viele Haushalte sparen wegen unsicherer Einkommen an Urlaubsreisen.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Stahl",
+        text: "Mehrere Stahlwerke müssen wegen hoher Energiekosten die Produktion reduzieren.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Laptops",
+        text: "Ein technischer Fortschritt macht die Produktion günstiger.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Konzerttickets",
+        text: "Eine sehr beliebte Band kündigt ein Zusatzkonzert in der Stadt an.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Zeitungen",
+        text: "Immer mehr Menschen informieren sich kostenlos online.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Olivenöl",
+        text: "Schlechte Ernten in wichtigen Anbauländern verringern die verfügbare Menge.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Waschmaschinen",
+        text: "Ein neuer Produktionsstandort erhöht die Herstellungsmenge.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Skier",
+        text: "Ein schneearmer Winter senkt das Interesse am Skifahren.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Wärmepumpen",
+        text: "Der Staat fördert den Einbau von Wärmepumpen stärker.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Mineralwasser",
+        text: "Eine Hitzewelle erhöht den Durst und den Verbrauch.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Tomaten",
+        text: "Mehrere Gewächshäuser fallen nach einem Sturm aus.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Kopfhörer",
+        text: "Neue Anbieter aus dem Ausland verkaufen zusätzlich auf dem Markt.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Schokolade",
+        text: "Kakao wird durch Ernteausfälle deutlich knapper.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Stadtfahrräder",
+        text: "Die Stadt baut sichere Fahrradwege aus.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Druckerpapier",
+        text: "Viele Büros stellen auf digitale Dokumente um.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Zement",
+        text: "Neue Fabriken erhöhen die Produktionskapazität.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      },
+      {
+        market: "Markt für Jeans",
+        text: "Jeans kommen durch einen Modetrend wieder stärker in Mode.",
+        demand: 1,
+        supply: 0,
+        explanation: "Die Nachfrage steigt. Die Nachfragekurve verschiebt sich nach rechts: Preis und Menge steigen."
+      },
+      {
+        market: "Markt für Computerspiele",
+        text: "Viele Jugendliche verbringen weniger Zeit am Computer und mehr im Sportverein.",
+        demand: -1,
+        supply: 0,
+        explanation: "Die Nachfrage sinkt. Die Nachfragekurve verschiebt sich nach links: Preis und Menge sinken."
+      },
+      {
+        market: "Markt für Orangen",
+        text: "Eine Pflanzenkrankheit verringert die Orangenernte.",
+        demand: 0,
+        supply: -1,
+        explanation: "Das Angebot sinkt. Die Angebotskurve verschiebt sich nach links: Der Preis steigt, die Menge sinkt."
+      },
+      {
+        market: "Markt für Batterien",
+        text: "Eine neue Technik macht die Batterieproduktion effizienter.",
+        demand: 0,
+        supply: 1,
+        explanation: "Das Angebot steigt. Die Angebotskurve verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt."
+      }
+    ];
+
+    const canvas = document.getElementById("graph");
+    const ctx = canvas.getContext("2d");
+    const marketEl = document.getElementById("market");
+    const promptEl = document.getElementById("prompt");
+    const statusEl = document.getElementById("status");
+    const priceEl = document.getElementById("price");
+    const quantityEl = document.getElementById("quantity");
+    const scoreEl = document.getElementById("score");
+
+    const state = {
+      taskIndex: 0,
+      demandShift: 0,
+      supplyShift: 0,
+      checked: 0,
+      correct: 0,
+      dragging: null,
+      dragStartX: 0,
+      dragStartShift: 0
+    };
+
+    const plot = {
+      left: 92,
+      right: 820,
+      top: 58,
+      bottom: 610
+    };
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function xOf(q) {
+      return plot.left + (q / 100) * (plot.right - plot.left);
+    }
+
+    function yOf(p) {
+      return plot.bottom - (p / 100) * (plot.bottom - plot.top);
+    }
+
+    function demandPrice(q, shift) {
+      return 88 - 0.72 * q + 18 * shift;
+    }
+
+    function supplyPrice(q, shift) {
+      return 18 + 0.72 * q - 12 * shift;
+    }
+
+    function currentEquilibrium() {
+      const q = clamp((70 + 18 * state.demandShift + 12 * state.supplyShift) / 1.44, 2, 98);
+      const p = clamp(supplyPrice(q, state.supplyShift), 2, 98);
+      return { q, p };
+    }
+
+    function drawAxes() {
+      ctx.strokeStyle = "#2e3b34";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(plot.left, plot.top);
+      ctx.lineTo(plot.left, plot.bottom);
+      ctx.lineTo(plot.right, plot.bottom);
+      ctx.stroke();
+
+      ctx.fillStyle = "#17211c";
+      ctx.font = "18px Arial";
+      ctx.fillText("Preis", plot.left - 48, plot.top + 10);
+      ctx.fillText("Menge", plot.right - 56, plot.bottom + 42);
+
+      ctx.strokeStyle = "#dfe6e1";
+      ctx.lineWidth = 1;
+      ctx.font = "13px Arial";
+      ctx.fillStyle = "#6b756f";
+      for (let i = 20; i <= 100; i += 20) {
+        const x = xOf(i);
+        const y = yOf(i);
+        ctx.beginPath();
+        ctx.moveTo(x, plot.top);
+        ctx.lineTo(x, plot.bottom);
+        ctx.moveTo(plot.left, y);
+        ctx.lineTo(plot.right, y);
+        ctx.stroke();
+        ctx.fillText(i, x - 7, plot.bottom + 20);
+        ctx.fillText(i, plot.left - 28, y + 5);
+      }
+    }
+
+    function drawCurve(kind, shift, color, label) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      let hasStarted = false;
+      for (let q = 0; q <= 100; q += 1) {
+        const rawPrice = kind === "demand" ? demandPrice(q, shift) : supplyPrice(q, shift);
+        if (kind === "demand" && rawPrice < 0) {
+          if (hasStarted) {
+            ctx.lineTo(xOf(q - 1), yOf(0));
+          }
+          break;
+        }
+        const price = rawPrice;
+        const x = xOf(q);
+        const y = yOf(clamp(price, -8, 108));
+        if (!hasStarted) {
+          ctx.moveTo(x, y);
+          hasStarted = true;
+        }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const labelQ = kind === "demand" ? 78 : 74;
+      const labelP = kind === "demand" ? demandPrice(labelQ, shift) : supplyPrice(labelQ, shift);
+      ctx.fillStyle = color;
+      ctx.font = "700 18px Arial";
+      ctx.fillText(label, xOf(labelQ) + 8, yOf(clamp(labelP, 3, 97)));
+    }
+
+    function drawEquilibrium() {
+      const eq = currentEquilibrium();
+      const x = xOf(eq.q);
+      const y = yOf(eq.p);
+      ctx.strokeStyle = "rgba(53, 82, 71, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(plot.left, y);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, plot.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#355247";
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      priceEl.textContent = Math.round(eq.p);
+      quantityEl.textContent = Math.round(eq.q);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawAxes();
+      drawCurve("demand", state.demandShift, getCss("--demand"), "N");
+      drawCurve("supply", state.supplyShift, getCss("--supply"), "A");
+      drawEquilibrium();
+      scoreEl.textContent = `${state.correct} / ${state.checked}`;
+    }
+
+    function getCss(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function loadTask(index) {
+      const task = tasks[index];
+      marketEl.textContent = task.market;
+      promptEl.textContent = task.text;
+      state.demandShift = 0;
+      state.supplyShift = 0;
+      statusEl.className = "status";
+      statusEl.textContent = "Verschiebe genau die Kurve, die sich durch den Schock verändert.";
+      render();
+    }
+
+    function moveCurve(kind, direction) {
+      if (kind === "demand") state.demandShift = clamp(state.demandShift + direction, -1, 1);
+      if (kind === "supply") state.supplyShift = clamp(state.supplyShift + direction, -1, 1);
+      statusEl.className = "status";
+      statusEl.textContent = "Jetzt prüfen oder weiter anpassen.";
+      render();
+    }
+
+    function check() {
+      const task = tasks[state.taskIndex];
+      const isCorrect = state.demandShift === task.demand && state.supplyShift === task.supply;
+      state.checked += 1;
+      if (isCorrect) state.correct += 1;
+      statusEl.className = isCorrect ? "status ok" : "status bad";
+      statusEl.textContent = isCorrect
+        ? `Richtig. ${task.explanation}`
+        : "Noch nicht. Überlege: Ändert sich die Kaufbereitschaft der Nachfrager oder die Produktionsbereitschaft der Anbieter?";
+      render();
+    }
+
+    function showSolution() {
+      const task = tasks[state.taskIndex];
+      state.demandShift = task.demand;
+      state.supplyShift = task.supply;
+      statusEl.className = "status ok";
+      statusEl.textContent = task.explanation;
+      render();
+    }
+
+    function nextTask() {
+      let next = Math.floor(Math.random() * tasks.length);
+      if (tasks.length > 1) {
+        while (next === state.taskIndex) next = Math.floor(Math.random() * tasks.length);
+      }
+      state.taskIndex = next;
+      loadTask(next);
+    }
+
+    function resetTask() {
+      state.demandShift = 0;
+      state.supplyShift = 0;
+      statusEl.className = "status";
+      statusEl.textContent = "Ausgangslage wiederhergestellt.";
+      render();
+    }
+
+    function canvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((event.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((event.clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function nearestCurve(point) {
+      let best = { kind: null, distance: Infinity };
+      for (let q = 0; q <= 100; q += 2) {
+        const x = xOf(q);
+        const dyDemand = Math.abs(yOf(clamp(demandPrice(q, state.demandShift), -8, 108)) - point.y);
+        const dySupply = Math.abs(yOf(clamp(supplyPrice(q, state.supplyShift), -8, 108)) - point.y);
+        const dx = Math.abs(x - point.x);
+        const demandDistance = Math.hypot(dx, dyDemand);
+        const supplyDistance = Math.hypot(dx, dySupply);
+        if (demandDistance < best.distance) best = { kind: "demand", distance: demandDistance };
+        if (supplyDistance < best.distance) best = { kind: "supply", distance: supplyDistance };
+      }
+      return best.distance < 38 ? best.kind : null;
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      const point = canvasPoint(event);
+      const kind = nearestCurve(point);
+      if (!kind) return;
+      state.dragging = kind;
+      state.dragStartX = point.x;
+      state.dragStartShift = kind === "demand" ? state.demandShift : state.supplyShift;
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!state.dragging) return;
+      const point = canvasPoint(event);
+      const delta = point.x - state.dragStartX;
+      const shiftDelta = Math.round(delta / 90);
+      const nextShift = clamp(state.dragStartShift + shiftDelta, -1, 1);
+      if (state.dragging === "demand") state.demandShift = nextShift;
+      if (state.dragging === "supply") state.supplyShift = nextShift;
+      render();
+    });
+
+    canvas.addEventListener("pointerup", (event) => {
+      if (!state.dragging) return;
+      state.dragging = null;
+      canvas.classList.remove("dragging");
+      canvas.releasePointerCapture(event.pointerId);
+      statusEl.className = "status";
+      statusEl.textContent = "Jetzt prüfen oder weiter anpassen.";
+    });
+
+    document.querySelectorAll("[data-move]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const [kind, direction] = button.dataset.move.split(":");
+        moveCurve(kind, Number(direction));
+      });
+    });
+
+    document.getElementById("check").addEventListener("click", check);
+    document.getElementById("reset").addEventListener("click", resetTask);
+    document.getElementById("solution").addEventListener("click", showSolution);
+    document.getElementById("next").addEventListener("click", nextTask);
+
+    loadTask(0);
+  </script>
+</body>
+</html>

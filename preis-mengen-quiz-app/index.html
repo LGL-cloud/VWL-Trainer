@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preis-Mengen-Diagramm Quiz</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #61708a;
+      --line: #d9e0ea;
+      --paper: #f7f9fc;
+      --panel: #ffffff;
+      --blue: #2563eb;
+      --green: #139a6b;
+      --orange: #d97706;
+      --red: #dc3f4f;
+      --violet: #7c3aed;
+      --shadow: 0 18px 45px rgba(28, 39, 58, .12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding-bottom: 5rem;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.72), rgba(247,249,252,.96)),
+        repeating-linear-gradient(90deg, rgba(37, 99, 235, .045) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(0deg, rgba(19, 154, 107, .035) 0 1px, transparent 1px 48px),
+        var(--paper);
+    }
+
+    .trainer-switcher {
+      position: fixed;
+      left: 50%;
+      bottom: 0.85rem;
+      z-index: 20;
+      transform: translateX(-50%);
+      width: min(43rem, calc(100% - 1.4rem));
+      padding: 0.45rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 14px 34px rgba(28, 39, 58, .16);
+      backdrop-filter: blur(14px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .trainer-switcher a {
+      min-height: 2.55rem;
+      border-radius: 6px;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .trainer-switcher a:hover,
+    .trainer-switcher a[aria-current="page"] {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 32px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 740px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .chip,
+    .primary,
+    .ghost,
+    .answer {
+      min-height: 42px;
+      border-radius: var(--radius);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .chip {
+      padding: 0 14px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-weight: 750;
+    }
+
+    .chip.active {
+      color: #fff;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .primary {
+      padding: 0 18px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, .22);
+    }
+
+    .ghost {
+      padding: 0 14px;
+      color: var(--ink);
+      background: #edf2f8;
+      font-weight: 750;
+    }
+
+    .primary:hover,
+    .ghost:hover,
+    .chip:hover,
+    .answer:hover {
+      transform: translateY(-1px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(330px, 430px) 1fr;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .diagram-panel,
+    .quiz-panel,
+    .summary-panel {
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid rgba(217, 224, 234, .9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .diagram-panel {
+      position: sticky;
+      top: 16px;
+      overflow: hidden;
+    }
+
+    .diagram-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 16px 10px;
+    }
+
+    .diagram-head h2,
+    .quiz-title,
+    .summary-panel h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .badge {
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: #0f513f;
+      background: #dcfce7;
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .diagram-wrap {
+      padding: 0 10px 12px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-note {
+      margin: 0;
+      padding: 0 16px 16px;
+      min-height: 54px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+    }
+
+    .stat {
+      padding: 12px 14px;
+      border-right: 1px solid var(--line);
+    }
+
+    .stat:last-child {
+      border-right: 0;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .quiz-panel {
+      padding: 18px;
+      min-height: 590px;
+    }
+
+    .progress-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .progress {
+      height: 10px;
+      overflow: hidden;
+      background: #e9eef5;
+      border-radius: 999px;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width .25s ease;
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #f7f9fc;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pill.topic {
+      color: #1d4ed8;
+      background: #dbeafe;
+      border-color: #bfdbfe;
+    }
+
+    .prompt {
+      margin: 0 0 18px;
+      font-size: clamp(22px, 2.4vw, 34px);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .answers {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .answer {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      padding: 12px;
+      text-align: left;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .answer:disabled {
+      cursor: default;
+    }
+
+    .answer-key {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      color: var(--muted);
+      background: #edf2f8;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .answer-text {
+      font-size: 16px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .answer.correct {
+      border-color: rgba(19, 154, 107, .5);
+      background: #eafaf3;
+    }
+
+    .answer.correct .answer-key {
+      color: #fff;
+      background: var(--green);
+    }
+
+    .answer.wrong {
+      border-color: rgba(220, 63, 79, .5);
+      background: #fff0f2;
+    }
+
+    .answer.wrong .answer-key {
+      color: #fff;
+      background: var(--red);
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 8px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 15px;
+    }
+
+    .feedback p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .summary-panel {
+      display: none;
+      padding: 18px;
+    }
+
+    .summary-panel.show {
+      display: block;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 26px;
+    }
+
+    .summary-box span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .review-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .review-item {
+      padding: 10px 12px;
+      border-left: 4px solid var(--orange);
+      background: #fff8ed;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: #5f3b04;
+      line-height: 1.35;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .dim {
+      opacity: .18;
+    }
+
+    .focus-line {
+      stroke-width: 5;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,.18));
+    }
+
+    .focus-area {
+      opacity: .72;
+    }
+
+    @media (max-width: 900px) {
+      .topbar,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .diagram-panel {
+        position: relative;
+        top: 0;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      .quiz-panel {
+        padding: 14px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .stat {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .stat:last-child {
+        border-bottom: 0;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .trainer-switcher {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Multiple Choice Training</p>
+        <h1>Preis-Mengen-Diagramm</h1>
+        <p class="subtitle">Begriffe erkennen, Kurven deuten, Flächen zuordnen und kleine Rechenaufgaben lösen.</p>
+      </div>
+      <nav class="toolbar" aria-label="Quizmodus">
+        <button class="chip active" data-mode="mixed" type="button">Gemischt</button>
+        <button class="chip" data-mode="terms" type="button">Begriffe</button>
+        <button class="chip" data-mode="calc" type="button">Rechnen</button>
+        <button class="chip" data-mode="exam" type="button">Prüfung</button>
+      </nav>
+    </header>
+
+    <section class="layout">
+      <aside class="diagram-panel" aria-label="Preis-Mengen-Diagramm">
+        <div class="diagram-head">
+          <h2>Diagramm</h2>
+          <span class="badge" id="diagramBadge">Nachfrage und Angebot</span>
+        </div>
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 420 330" role="img" aria-labelledby="svgTitle svgDesc">
+            <title id="svgTitle">Preis-Mengen-Diagramm mit Angebot und Nachfrage</title>
+            <desc id="svgDesc">Ein Koordinatensystem mit fallender Nachfragekurve, steigender Angebotskurve, Gleichgewicht, Renten und Achsenabschnitten.</desc>
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L8,3 z" fill="#172033"></path>
+              </marker>
+              <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M32 0H0V32" fill="none" stroke="#d9e0ea" stroke-width="1"></path>
+              </pattern>
+            </defs>
+
+            <rect x="44" y="24" width="330" height="242" fill="url(#grid)" opacity=".75"></rect>
+            <line x1="56" y1="266" x2="386" y2="266" stroke="#172033" stroke-width="2.5" marker-end="url(#arrow)"></line>
+            <line x1="56" y1="266" x2="56" y2="22" stroke="#172033" stroke-width="2.5" marker-end="url(#arrow)"></line>
+
+            <polygon id="area-consumer" class="diagram-part" points="56,58 205,150 56,150" fill="#93c5fd" opacity=".28"></polygon>
+            <polygon id="area-producer" class="diagram-part" points="56,230 205,150 56,150" fill="#86efac" opacity=".28"></polygon>
+            <polygon id="area-shortage" class="diagram-part hidden" points="98,214 312,214 312,94 98,214" fill="#fca5a5" opacity=".35"></polygon>
+            <polygon id="area-surplus" class="diagram-part hidden" points="98,102 312,102 312,222 98,102" fill="#fdba74" opacity=".35"></polygon>
+
+            <line id="line-demand" class="diagram-part" x1="56" y1="58" x2="350" y2="238" stroke="#2563eb" stroke-width="4" stroke-linecap="round"></line>
+            <line id="line-supply" class="diagram-part" x1="56" y1="230" x2="350" y2="70" stroke="#139a6b" stroke-width="4" stroke-linecap="round"></line>
+            <line id="line-price" class="diagram-part" x1="56" y1="150" x2="205" y2="150" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="7 6"></line>
+            <line id="line-quantity" class="diagram-part" x1="205" y1="150" x2="205" y2="266" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="7 6"></line>
+            <circle id="point-equilibrium" class="diagram-part" cx="205" cy="150" r="7" fill="#172033"></circle>
+
+            <circle id="point-maxprice" class="diagram-part" cx="56" cy="58" r="6" fill="#2563eb"></circle>
+            <circle id="point-minprice" class="diagram-part" cx="56" cy="230" r="6" fill="#139a6b"></circle>
+            <circle id="point-saturation" class="diagram-part" cx="350" cy="238" r="6" fill="#2563eb"></circle>
+
+            <text x="390" y="284" fill="#172033" font-size="14" font-weight="800">Menge</text>
+            <text x="18" y="24" fill="#172033" font-size="14" font-weight="800">Preis</text>
+            <text id="label-demand" class="diagram-label" x="305" y="228" fill="#2563eb" font-size="14" font-weight="850">N</text>
+            <text id="label-supply" class="diagram-label" x="310" y="82" fill="#139a6b" font-size="14" font-weight="850">A</text>
+            <text id="label-equilibrium" class="diagram-label" x="215" y="143" fill="#172033" font-size="13" font-weight="850">E</text>
+            <text id="label-price" class="diagram-label" x="66" y="143" fill="#7c3aed" font-size="13" font-weight="850">p*</text>
+            <text id="label-quantity" class="diagram-label" x="192" y="288" fill="#7c3aed" font-size="13" font-weight="850">x*</text>
+            <text id="label-maxprice" class="diagram-label" x="66" y="54" fill="#2563eb" font-size="13" font-weight="850">Höchstpreis</text>
+            <text id="label-minprice" class="diagram-label" x="66" y="246" fill="#139a6b" font-size="13" font-weight="850">Mindestpreis</text>
+            <text id="label-saturation" class="diagram-label" x="282" y="258" fill="#2563eb" font-size="13" font-weight="850">Sättigung</text>
+          </svg>
+        </div>
+        <p class="diagram-note" id="diagramNote">Die Markierung passt sich an die aktuelle Aufgabe an.</p>
+        <div class="stats" aria-label="Lernstand">
+          <div class="stat"><strong id="scoreNow">0</strong><span>Richtig</span></div>
+          <div class="stat"><strong id="streakNow">0</strong><span>Serie</span></div>
+          <div class="stat"><strong id="leftNow">0</strong><span>Offen</span></div>
+        </div>
+      </aside>
+
+      <section>
+        <article class="quiz-panel" id="quizPanel">
+          <div class="progress-row">
+            <div class="progress" aria-label="Fortschritt"><div class="progress-fill" id="progressFill"></div></div>
+            <span class="counter" id="counter">1 / 1</span>
+          </div>
+          <div class="question-meta">
+            <span class="pill topic" id="topicPill">Thema</span>
+            <span class="pill" id="typePill">Typ</span>
+            <span class="pill" id="levelPill">Level</span>
+          </div>
+          <h2 class="prompt" id="prompt">Frage</h2>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback" aria-live="polite">
+            <strong id="feedbackTitle"></strong>
+            <p id="feedbackText"></p>
+          </div>
+          <div class="actions">
+            <button class="ghost" id="restartBtn" type="button">Neu mischen</button>
+            <button class="primary" id="nextBtn" type="button" disabled>Weiter</button>
+          </div>
+        </article>
+
+        <article class="summary-panel" id="summaryPanel">
+          <h2>Auswertung</h2>
+          <div class="summary-grid">
+            <div class="summary-box"><strong id="finalScore">0</strong><span>Richtig</span></div>
+            <div class="summary-box"><strong id="finalPercent">0%</strong><span>Quote</span></div>
+            <div class="summary-box"><strong id="bestStreak">0</strong><span>Beste Serie</span></div>
+            <div class="summary-box"><strong id="missedCount">0</strong><span>Wiederholen</span></div>
+          </div>
+          <button class="primary" id="againBtn" type="button">Neue Runde starten</button>
+          <div class="review-list" id="reviewList"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <nav class="trainer-switcher" aria-label="Trainer wechseln">
+    <a href="../wiso-lern-app/index.html">WiSo</a>
+    <a href="../marktmodell-trainer/index.html">Marktmodell</a>
+    <a aria-current="page" href="./index.html">Preis-Mengen</a>
+    <a href="../vwl-kurventrainer/index.html">Kurven</a>
+  </nav>
+
+  <script>
+    const questions = [
+      {
+        topic: "Grundlagen", type: "Begriff", level: "Basis", mode: "terms", focus: "demand",
+        prompt: "Welche Aussage beschreibt die Nachfragekurve im Preis-Mengen-Diagramm?",
+        answers: [
+          "Sie zeigt, welche Menge Käufer bei verschiedenen Preisen nachfragen.",
+          "Sie zeigt die Produktionskosten des Staates.",
+          "Sie zeigt nur den Gewinn der Unternehmen.",
+          "Sie ist immer waagerecht."
+        ],
+        correct: 0,
+        explain: "Die Nachfragekurve fällt typischerweise: Je höher der Preis, desto geringer ist die nachgefragte Menge."
+      },
+      {
+        topic: "Grundlagen", type: "Begriff", level: "Basis", mode: "terms", focus: "supply",
+        prompt: "Welche Aussage passt zur Angebotskurve?",
+        answers: [
+          "Sie steigt meist, weil Anbieter bei höheren Preisen mehr verkaufen möchten.",
+          "Sie fällt immer, weil Unternehmen bei hohen Preisen weniger produzieren.",
+          "Sie zeigt die Sättigungsmenge der Käufer.",
+          "Sie ist identisch mit der Konsumentenrente."
+        ],
+        correct: 0,
+        explain: "Die Angebotskurve steigt meist, da höhere Preise die Produktion und den Verkauf zusätzlicher Mengen attraktiver machen."
+      },
+      {
+        topic: "Gleichgewicht", type: "Zuordnung", level: "Basis", mode: "terms", focus: "equilibrium",
+        prompt: "Was ist der Gleichgewichtspunkt?",
+        answers: [
+          "Der Schnittpunkt von Angebots- und Nachfragekurve.",
+          "Der höchste Punkt der Nachfragekurve.",
+          "Die Fläche unter der Angebotskurve.",
+          "Der Punkt, an dem die Menge null ist."
+        ],
+        correct: 0,
+        explain: "Im Gleichgewicht stimmen angebotene und nachgefragte Menge überein. Dort schneiden sich Angebot und Nachfrage."
+      },
+      {
+        topic: "Gleichgewicht", type: "Zuordnung", level: "Basis", mode: "terms", focus: "price",
+        prompt: "Was bezeichnet p* im Diagramm?",
+        answers: [
+          "Den Gleichgewichtspreis.",
+          "Die Sättigungsmenge.",
+          "Die Produzentenrente.",
+          "Den Angebotsüberschuss."
+        ],
+        correct: 0,
+        explain: "p* ist der Preis, bei dem Angebot und Nachfrage gleich groß sind."
+      },
+      {
+        topic: "Gleichgewicht", type: "Zuordnung", level: "Basis", mode: "terms", focus: "quantity",
+        prompt: "Was bezeichnet x* oder q* im Diagramm?",
+        answers: [
+          "Die Gleichgewichtsmenge.",
+          "Den Höchstpreis.",
+          "Den Mindestpreis.",
+          "Die Konsumentenrente."
+        ],
+        correct: 0,
+        explain: "x* bzw. q* ist die Menge, die beim Gleichgewichtspreis gehandelt wird."
+      },
+      {
+        topic: "Achsenabschnitte", type: "Begriff", level: "Basis", mode: "terms", focus: "maxprice",
+        prompt: "Was bedeutet der Höchstpreis der Nachfragekurve?",
+        answers: [
+          "Der maximale Preis, den mindestens ein Nachfrager noch zu zahlen bereit ist.",
+          "Ein staatlich festgelegter Preisdeckel.",
+          "Der Preis, bei dem Anbieter ihre Kosten verdoppeln.",
+          "Die gesamte Konsumentenrente."
+        ],
+        correct: 0,
+        explain: "In der reinen Diagramm-Bezeichnung ist der Höchstpreis der y-Achsenabschnitt der Nachfragekurve."
+      },
+      {
+        topic: "Achsenabschnitte", type: "Begriff", level: "Basis", mode: "terms", focus: "saturation",
+        prompt: "Was ist die Sättigungsmenge?",
+        answers: [
+          "Die nachgefragte Menge bei einem Preis von 0.",
+          "Die angebotene Menge beim Höchstpreis.",
+          "Die Menge, bei der Produzenten keine Kosten haben.",
+          "Die gehandelte Menge bei einem Mindestpreis."
+        ],
+        correct: 0,
+        explain: "Die Sättigungsmenge liegt dort, wo die Nachfragekurve die Mengenachse schneidet."
+      },
+      {
+        topic: "Achsenabschnitte", type: "Begriff", level: "Mittel", mode: "terms", focus: "minprice",
+        prompt: "Was meint der Mindestpreis der Angebotskurve im Modell?",
+        answers: [
+          "Den niedrigsten Preis, ab dem überhaupt angeboten wird.",
+          "Den staatlichen Mindestlohn.",
+          "Den Preis, bei dem Nachfrage und Angebot gleich sind.",
+          "Die Obergrenze für Konsumenten."
+        ],
+        correct: 0,
+        explain: "Der Mindestpreis des Angebots ist der y-Achsenabschnitt der Angebotskurve, also die unterste Preisforderung im Modell."
+      },
+      {
+        topic: "Renten", type: "Zuordnung", level: "Mittel", mode: "terms", focus: "consumer",
+        prompt: "Welche Fläche ist die Konsumentenrente?",
+        answers: [
+          "Die Fläche unter der Nachfragekurve und über dem Marktpreis.",
+          "Die Fläche über der Angebotskurve und unter dem Marktpreis.",
+          "Die Fläche rechts neben der Sättigungsmenge.",
+          "Die gesamte Fläche unter beiden Kurven."
+        ],
+        correct: 0,
+        explain: "Konsumentenrente entsteht, wenn Käufer mehr zu zahlen bereit wären als sie tatsächlich zahlen."
+      },
+      {
+        topic: "Renten", type: "Zuordnung", level: "Mittel", mode: "terms", focus: "producer",
+        prompt: "Welche Fläche ist die Produzentenrente?",
+        answers: [
+          "Die Fläche über der Angebotskurve und unter dem Marktpreis.",
+          "Die Fläche unter der Nachfragekurve und über dem Marktpreis.",
+          "Die Strecke zwischen Höchstpreis und Sättigungsmenge.",
+          "Der Abstand zwischen zwei Nachfragemengen."
+        ],
+        correct: 0,
+        explain: "Produzentenrente entsteht, wenn Anbieter weniger mindestens verlangen würden als sie am Markt erhalten."
+      },
+      {
+        topic: "Renten", type: "Rechnung", level: "Mittel", mode: "calc", focus: "consumer",
+        prompt: "Höchstpreis 12 Euro, Gleichgewichtspreis 8 Euro, Gleichgewichtsmenge 10 Stück. Wie groß ist die Konsumentenrente?",
+        answers: ["20 Euro", "40 Euro", "80 Euro", "120 Euro"],
+        correct: 0,
+        explain: "Konsumentenrente = 1/2 x (12 - 8) x 10 = 20 Euro."
+      },
+      {
+        topic: "Renten", type: "Rechnung", level: "Mittel", mode: "calc", focus: "producer",
+        prompt: "Mindestpreis 3 Euro, Gleichgewichtspreis 9 Euro, Gleichgewichtsmenge 8 Stück. Wie groß ist die Produzentenrente?",
+        answers: ["24 Euro", "48 Euro", "12 Euro", "72 Euro"],
+        correct: 0,
+        explain: "Produzentenrente = 1/2 x (9 - 3) x 8 = 24 Euro."
+      },
+      {
+        topic: "Renten", type: "Rechnung", level: "Fortgeschritten", mode: "calc", focus: "consumer",
+        prompt: "Nachfrage: p = 30 - 2x. Im Gleichgewicht gilt p* = 18 und x* = 6. Wie groß ist die Konsumentenrente?",
+        answers: ["36", "72", "54", "18"],
+        correct: 0,
+        explain: "Höchstpreis ist 30. Also 1/2 x (30 - 18) x 6 = 36."
+      },
+      {
+        topic: "Renten", type: "Rechnung", level: "Fortgeschritten", mode: "calc", focus: "producer",
+        prompt: "Angebot: p = 4 + x. Im Gleichgewicht gilt p* = 12 und x* = 8. Wie groß ist die Produzentenrente?",
+        answers: ["32", "64", "16", "96"],
+        correct: 0,
+        explain: "Mindestpreis ist 4. Produzentenrente = 1/2 x (12 - 4) x 8 = 32."
+      },
+      {
+        topic: "Lineare Funktionen", type: "Rechnung", level: "Fortgeschritten", mode: "calc", focus: "equilibrium",
+        prompt: "Nachfrage: p = 20 - x, Angebot: p = 4 + x. Wie hoch ist der Gleichgewichtspreis?",
+        answers: ["12", "8", "16", "10"],
+        correct: 0,
+        explain: "20 - x = 4 + x ergibt x = 8. Eingesetzt: p = 12."
+      },
+      {
+        topic: "Lineare Funktionen", type: "Rechnung", level: "Fortgeschritten", mode: "calc", focus: "quantity",
+        prompt: "Nachfrage: p = 18 - 2x, Angebot: p = 6 + x. Wie groß ist die Gleichgewichtsmenge?",
+        answers: ["4", "6", "8", "12"],
+        correct: 0,
+        explain: "18 - 2x = 6 + x ergibt 12 = 3x, also x* = 4."
+      },
+      {
+        topic: "Lineare Funktionen", type: "Rechnung", level: "Mittel", mode: "calc", focus: "saturation",
+        prompt: "Nachfrage: p = 24 - 3x. Wie groß ist die Sättigungsmenge?",
+        answers: ["8", "3", "24", "72"],
+        correct: 0,
+        explain: "Bei der Sättigungsmenge ist p = 0. Also 0 = 24 - 3x, x = 8."
+      },
+      {
+        topic: "Lineare Funktionen", type: "Rechnung", level: "Mittel", mode: "calc", focus: "maxprice",
+        prompt: "Nachfrage: p = 15 - 0,5x. Wie hoch ist der Höchstpreis?",
+        answers: ["15", "30", "0,5", "7,5"],
+        correct: 0,
+        explain: "Der Höchstpreis ist der Preis bei x = 0, also p = 15."
+      },
+      {
+        topic: "Staatliche Eingriffe", type: "Verständnis", level: "Mittel", mode: "terms", focus: "shortage",
+        prompt: "Ein wirksamer staatlicher Höchstpreis liegt unter dem Gleichgewichtspreis. Was entsteht typischerweise?",
+        answers: [
+          "Ein Nachfrageüberschuss bzw. Mangel.",
+          "Ein Angebotsüberschuss.",
+          "Eine höhere Gleichgewichtsmenge.",
+          "Eine Sättigungsmenge von null."
+        ],
+        correct: 0,
+        explain: "Ist der Preis künstlich zu niedrig, wollen Käufer mehr kaufen, als Anbieter verkaufen möchten."
+      },
+      {
+        topic: "Staatliche Eingriffe", type: "Verständnis", level: "Mittel", mode: "terms", focus: "surplus",
+        prompt: "Ein wirksamer Mindestpreis liegt über dem Gleichgewichtspreis. Was entsteht typischerweise?",
+        answers: [
+          "Ein Angebotsüberschuss.",
+          "Ein Nachfrageüberschuss.",
+          "Ein neuer Höchstpreis der Nachfrage.",
+          "Eine negative Sättigungsmenge."
+        ],
+        correct: 0,
+        explain: "Bei einem zu hohen Mindestpreis möchten Anbieter mehr verkaufen, als Käufer nachfragen."
+      },
+      {
+        topic: "Kurvenverschiebung", type: "Verständnis", level: "Mittel", mode: "terms", focus: "demand",
+        prompt: "Was passiert meist, wenn die Nachfrage bei unverändertem Angebot steigt?",
+        answers: [
+          "Gleichgewichtspreis und Gleichgewichtsmenge steigen.",
+          "Beide sinken immer.",
+          "Nur die Sättigungsmenge wird null.",
+          "Die Angebotskurve verschwindet."
+        ],
+        correct: 0,
+        explain: "Eine Rechtsverschiebung der Nachfrage führt im Standardmodell zu höherem Preis und höherer Menge."
+      },
+      {
+        topic: "Kurvenverschiebung", type: "Verständnis", level: "Mittel", mode: "terms", focus: "supply",
+        prompt: "Was passiert meist, wenn das Angebot bei unveränderter Nachfrage steigt?",
+        answers: [
+          "Der Gleichgewichtspreis sinkt, die Gleichgewichtsmenge steigt.",
+          "Preis und Menge sinken beide.",
+          "Der Höchstpreis steigt zwingend.",
+          "Die Nachfragekurve wird zur Angebotskurve."
+        ],
+        correct: 0,
+        explain: "Eine Rechtsverschiebung des Angebots macht mehr Menge bei geringerem Preis möglich."
+      },
+      {
+        topic: "Elastizität", type: "Verständnis", level: "Fortgeschritten", mode: "terms", focus: "demand",
+        prompt: "Was bedeutet eine sehr steile Nachfragekurve im Vergleich zu einer flacheren Nachfragekurve?",
+        answers: [
+          "Die nachgefragte Menge reagiert weniger stark auf Preisänderungen.",
+          "Die Nachfrage ist automatisch null.",
+          "Anbieter produzieren mehr bei jedem Preis.",
+          "Die Produzentenrente ist immer negativ."
+        ],
+        correct: 0,
+        explain: "Steil bedeutet im Diagramm oft weniger mengenelastisch: Der Preis ändert sich stark, die Menge vergleichsweise wenig."
+      },
+      {
+        topic: "Wohlfahrt", type: "Begriff", level: "Fortgeschritten", mode: "terms", focus: "both-rents",
+        prompt: "Was versteht man im einfachen Marktmodell unter Gesamtwohlfahrt?",
+        answers: [
+          "Konsumentenrente plus Produzentenrente.",
+          "Nur den Umsatz der Unternehmen.",
+          "Nur die Steuereinnahmen des Staates.",
+          "Den Höchstpreis minus Mindestpreis."
+        ],
+        correct: 0,
+        explain: "Ohne externe Effekte und Steuern ist die Gesamtwohlfahrt die Summe aus Konsumenten- und Produzentenrente."
+      },
+      {
+        topic: "Wohlfahrt", type: "Verständnis", level: "Fortgeschritten", mode: "terms", focus: "equilibrium",
+        prompt: "Warum gilt das Wettbewerbsgleichgewicht im Standardmodell als effizient?",
+        answers: [
+          "Weil die gehandelte Menge die Summe aus Konsumenten- und Produzentenrente maximiert.",
+          "Weil dort alle Güter kostenlos sind.",
+          "Weil dort nur Produzenten gewinnen.",
+          "Weil Nachfrage und Angebot dort immer waagerecht sind."
+        ],
+        correct: 0,
+        explain: "Im Standardmodell werden alle Einheiten gehandelt, deren Zahlungsbereitschaft über den Angebotskosten liegt."
+      },
+      {
+        topic: "Rechenwege", type: "Rechnung", level: "Basis", mode: "calc", focus: "equilibrium",
+        prompt: "Angebotene Menge 14, nachgefragte Menge 14. Wie nennt man diese Marktsituation?",
+        answers: [
+          "Marktgleichgewicht.",
+          "Nachfrageüberschuss.",
+          "Angebotsüberschuss.",
+          "Sättigungspreis."
+        ],
+        correct: 0,
+        explain: "Wenn angebotene und nachgefragte Menge gleich sind, liegt ein Marktgleichgewicht vor."
+      },
+      {
+        topic: "Rechenwege", type: "Rechnung", level: "Mittel", mode: "calc", focus: "shortage",
+        prompt: "Bei einem Preis von 5 werden 30 Stück nachgefragt, aber nur 18 angeboten. Was liegt vor?",
+        answers: [
+          "Nachfrageüberschuss von 12 Stück.",
+          "Angebotsüberschuss von 12 Stück.",
+          "Gleichgewicht bei 48 Stück.",
+          "Produzentenrente von 12 Euro."
+        ],
+        correct: 0,
+        explain: "Nachfrage minus Angebot = 30 - 18 = 12. Es fehlen 12 Stück."
+      },
+      {
+        topic: "Rechenwege", type: "Rechnung", level: "Mittel", mode: "calc", focus: "surplus",
+        prompt: "Bei einem Preis von 11 werden 16 Stück nachgefragt, aber 25 angeboten. Was liegt vor?",
+        answers: [
+          "Angebotsüberschuss von 9 Stück.",
+          "Nachfrageüberschuss von 9 Stück.",
+          "Sättigungsmenge von 41 Stück.",
+          "Konsumentenrente von 25 Euro."
+        ],
+        correct: 0,
+        explain: "Angebot minus Nachfrage = 25 - 16 = 9. Es bleiben 9 Stück übrig."
+      },
+      {
+        topic: "Begriffsfallen", type: "Zuordnung", level: "Mittel", mode: "terms", focus: "maxprice",
+        prompt: "Welche Verwechslung ist typisch und sollte vermieden werden?",
+        answers: [
+          "Höchstpreis als Achsenabschnitt der Nachfrage ist nicht dasselbe wie staatlicher Preisdeckel.",
+          "Gleichgewichtspreis und Gleichgewichtsmenge sind immer dasselbe.",
+          "Sättigungsmenge liegt immer auf der Preisachse.",
+          "Produzentenrente liegt über der Nachfragekurve."
+        ],
+        correct: 0,
+        explain: "Der Begriff Höchstpreis kann im Unterricht zwei Bedeutungen haben. Im Diagramm meint er oft den maximalen Zahlungsbereitschaftspreis."
+      },
+      {
+        topic: "Begriffsfallen", type: "Zuordnung", level: "Mittel", mode: "terms", focus: "consumer",
+        prompt: "Welche Aussage zur Konsumentenrente ist korrekt?",
+        answers: [
+          "Sie misst den Vorteil der Käufer gegenüber ihrer maximalen Zahlungsbereitschaft.",
+          "Sie ist immer identisch mit dem Umsatz.",
+          "Sie liegt unter der Angebotskurve.",
+          "Sie entsteht nur bei einem Angebotsüberschuss."
+        ],
+        correct: 0,
+        explain: "Käufer zahlen den Marktpreis, wären für manche Einheiten aber bereit gewesen, mehr zu zahlen."
+      },
+      {
+        topic: "Begriffsfallen", type: "Zuordnung", level: "Mittel", mode: "terms", focus: "producer",
+        prompt: "Welche Aussage zur Produzentenrente ist korrekt?",
+        answers: [
+          "Sie misst den Vorteil der Anbieter gegenüber ihrem mindestens notwendigen Preis.",
+          "Sie ist die Fläche über der Nachfragekurve.",
+          "Sie kann nur bei Preis 0 entstehen.",
+          "Sie entspricht immer der Sättigungsmenge."
+        ],
+        correct: 0,
+        explain: "Anbieter erhalten den Marktpreis, hätten manche Einheiten aber auch günstiger angeboten."
+      },
+      {
+        topic: "Transfer", type: "Verständnis", level: "Fortgeschritten", mode: "exam", focus: "both-rents",
+        prompt: "Wenn der Marktpreis steigt und die gehandelte Menge gleich bleibt, was passiert im Diagramm zunächst mit den Rentenflächen?",
+        answers: [
+          "Ein Teil der Konsumentenrente verschiebt sich zur Produzentenrente.",
+          "Beide Renten verschwinden automatisch.",
+          "Die Sättigungsmenge muss steigen.",
+          "Die Nachfragekurve wird steiler."
+        ],
+        correct: 0,
+        explain: "Bei gleicher Menge und höherem Preis zahlen Käufer mehr; ein Teil ihres Vorteils geht an Anbieter."
+      },
+      {
+        topic: "Transfer", type: "Verständnis", level: "Fortgeschritten", mode: "exam", focus: "equilibrium",
+        prompt: "Welche Bedingung ist am Gleichgewichtspreis erfüllt?",
+        answers: [
+          "Nachgefragte Menge = angebotene Menge.",
+          "Konsumentenrente = Produzentenrente.",
+          "Höchstpreis = Mindestpreis.",
+          "Sättigungsmenge = 0."
+        ],
+        correct: 0,
+        explain: "Das Gleichgewicht ist über die Übereinstimmung von angebotener und nachgefragter Menge definiert."
+      }
+    ];
+
+    const focusMap = {
+      demand: { badge: "Nachfragekurve", note: "Die blaue, fallende Kurve zeigt die Zahlungsbereitschaft der Nachfrager.", ids: ["line-demand", "label-demand"] },
+      supply: { badge: "Angebotskurve", note: "Die grüne, steigende Kurve zeigt die Preisforderung der Anbieter.", ids: ["line-supply", "label-supply"] },
+      equilibrium: { badge: "Gleichgewicht", note: "Der Schnittpunkt von Angebot und Nachfrage bestimmt p* und x*.", ids: ["point-equilibrium", "label-equilibrium", "line-price", "line-quantity"] },
+      price: { badge: "Gleichgewichtspreis", note: "p* wird vom Gleichgewichtspunkt waagerecht zur Preisachse abgetragen.", ids: ["line-price", "label-price", "point-equilibrium"] },
+      quantity: { badge: "Gleichgewichtsmenge", note: "x* wird vom Gleichgewichtspunkt senkrecht zur Mengenachse abgetragen.", ids: ["line-quantity", "label-quantity", "point-equilibrium"] },
+      maxprice: { badge: "Höchstpreis", note: "Der Höchstpreis der Nachfrage liegt am Schnittpunkt der Nachfragekurve mit der Preisachse.", ids: ["point-maxprice", "label-maxprice", "line-demand"] },
+      minprice: { badge: "Mindestpreis", note: "Der Mindestpreis des Angebots liegt am Schnittpunkt der Angebotskurve mit der Preisachse.", ids: ["point-minprice", "label-minprice", "line-supply"] },
+      saturation: { badge: "Sättigungsmenge", note: "Die Sättigungsmenge ist die nachgefragte Menge bei einem Preis von 0.", ids: ["point-saturation", "label-saturation", "line-demand"] },
+      consumer: { badge: "Konsumentenrente", note: "Die Konsumentenrente liegt unter der Nachfragekurve und über dem Marktpreis.", ids: ["area-consumer", "line-demand", "line-price"] },
+      producer: { badge: "Produzentenrente", note: "Die Produzentenrente liegt über der Angebotskurve und unter dem Marktpreis.", ids: ["area-producer", "line-supply", "line-price"] },
+      "both-rents": { badge: "Gesamtwohlfahrt", note: "Konsumentenrente und Produzentenrente bilden zusammen die zentrale Wohlfahrtsfläche.", ids: ["area-consumer", "area-producer", "line-demand", "line-supply"] },
+      shortage: { badge: "Nachfrageüberschuss", note: "Bei einem zu niedrigen Preis ist die nachgefragte Menge größer als die angebotene Menge.", ids: ["area-shortage", "line-demand", "line-supply"] },
+      surplus: { badge: "Angebotsüberschuss", note: "Bei einem zu hohen Preis ist die angebotene Menge größer als die nachgefragte Menge.", ids: ["area-surplus", "line-demand", "line-supply"] }
+    };
+
+    const state = {
+      mode: "mixed",
+      deck: [],
+      index: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      answered: false,
+      missed: []
+    };
+
+    const els = {
+      modeButtons: document.querySelectorAll("[data-mode]"),
+      progressFill: document.getElementById("progressFill"),
+      counter: document.getElementById("counter"),
+      topicPill: document.getElementById("topicPill"),
+      typePill: document.getElementById("typePill"),
+      levelPill: document.getElementById("levelPill"),
+      prompt: document.getElementById("prompt"),
+      answers: document.getElementById("answers"),
+      feedback: document.getElementById("feedback"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackText: document.getElementById("feedbackText"),
+      nextBtn: document.getElementById("nextBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      againBtn: document.getElementById("againBtn"),
+      quizPanel: document.getElementById("quizPanel"),
+      summaryPanel: document.getElementById("summaryPanel"),
+      finalScore: document.getElementById("finalScore"),
+      finalPercent: document.getElementById("finalPercent"),
+      bestStreak: document.getElementById("bestStreak"),
+      missedCount: document.getElementById("missedCount"),
+      reviewList: document.getElementById("reviewList"),
+      diagramBadge: document.getElementById("diagramBadge"),
+      diagramNote: document.getElementById("diagramNote"),
+      scoreNow: document.getElementById("scoreNow"),
+      streakNow: document.getElementById("streakNow"),
+      leftNow: document.getElementById("leftNow")
+    };
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck() {
+      let pool = questions;
+      if (state.mode === "terms") pool = questions.filter(q => q.mode === "terms");
+      if (state.mode === "calc") pool = questions.filter(q => q.mode === "calc");
+      if (state.mode === "exam") pool = questions.filter(q => q.level !== "Basis");
+      const limit = state.mode === "exam" ? 18 : 20;
+      state.deck = shuffle(pool).slice(0, Math.min(limit, pool.length));
+      state.index = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.answered = false;
+      state.missed = [];
+      els.quizPanel.classList.remove("hidden");
+      els.summaryPanel.classList.remove("show");
+      renderQuestion();
+    }
+
+    function getCurrentQuestion() {
+      return state.deck[state.index];
+    }
+
+    function renderQuestion() {
+      const question = getCurrentQuestion();
+      if (!question) {
+        renderSummary();
+        return;
+      }
+
+      state.answered = false;
+      els.nextBtn.disabled = true;
+      els.nextBtn.textContent = state.index === state.deck.length - 1 ? "Auswerten" : "Weiter";
+      els.feedback.classList.remove("show");
+      els.topicPill.textContent = question.topic;
+      els.typePill.textContent = question.type;
+      els.levelPill.textContent = question.level;
+      els.prompt.textContent = question.prompt;
+      els.counter.textContent = `${state.index + 1} / ${state.deck.length}`;
+      els.progressFill.style.width = `${(state.index / state.deck.length) * 100}%`;
+      els.leftNow.textContent = Math.max(state.deck.length - state.index, 0);
+      els.scoreNow.textContent = state.score;
+      els.streakNow.textContent = state.streak;
+      renderAnswers(question);
+      renderFocus(question.focus);
+    }
+
+    function renderAnswers(question) {
+      const keyed = question.answers.map((text, originalIndex) => ({ text, originalIndex }));
+      const shuffled = shuffle(keyed);
+      els.answers.innerHTML = "";
+
+      shuffled.forEach((answer, shownIndex) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.type = "button";
+        button.dataset.correct = String(answer.originalIndex === question.correct);
+        button.innerHTML = `
+          <span class="answer-key">${String.fromCharCode(65 + shownIndex)}</span>
+          <span class="answer-text">${answer.text}</span>
+        `;
+        button.addEventListener("click", () => chooseAnswer(button, question));
+        els.answers.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(button, question) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const isCorrect = button.dataset.correct === "true";
+      document.querySelectorAll(".answer").forEach(item => {
+        item.disabled = true;
+        if (item.dataset.correct === "true") item.classList.add("correct");
+      });
+
+      if (isCorrect) {
+        state.score += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        els.feedbackTitle.textContent = "Richtig.";
+      } else {
+        state.streak = 0;
+        button.classList.add("wrong");
+        state.missed.push(question);
+        els.feedbackTitle.textContent = "Noch nicht.";
+      }
+
+      els.feedbackText.textContent = question.explain;
+      els.feedback.classList.add("show");
+      els.nextBtn.disabled = false;
+      els.scoreNow.textContent = state.score;
+      els.streakNow.textContent = state.streak;
+      els.progressFill.style.width = `${((state.index + 1) / state.deck.length) * 100}%`;
+    }
+
+    function nextQuestion() {
+      if (!state.answered) return;
+      state.index += 1;
+      if (state.index >= state.deck.length) {
+        renderSummary();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function renderSummary() {
+      const total = state.deck.length || 1;
+      const percent = Math.round((state.score / total) * 100);
+      els.quizPanel.classList.add("hidden");
+      els.summaryPanel.classList.add("show");
+      els.finalScore.textContent = `${state.score}/${total}`;
+      els.finalPercent.textContent = `${percent}%`;
+      els.bestStreak.textContent = state.bestStreak;
+      els.missedCount.textContent = state.missed.length;
+      els.leftNow.textContent = 0;
+      els.progressFill.style.width = "100%";
+      renderFocus("both-rents");
+
+      els.reviewList.innerHTML = "";
+      if (state.missed.length === 0) {
+        const item = document.createElement("div");
+        item.className = "review-item";
+        item.textContent = "Alles richtig. Die Begriffe sitzen.";
+        els.reviewList.appendChild(item);
+        return;
+      }
+
+      state.missed.slice(0, 8).forEach(question => {
+        const item = document.createElement("div");
+        item.className = "review-item";
+        item.textContent = `${question.topic}: ${question.explain}`;
+        els.reviewList.appendChild(item);
+      });
+    }
+
+    function renderFocus(focus) {
+      const data = focusMap[focus] || focusMap.equilibrium;
+      document.querySelectorAll(".diagram-part, .diagram-label").forEach(part => {
+        part.classList.remove("focus-line", "focus-area", "dim");
+        if (part.id === "area-shortage" || part.id === "area-surplus") {
+          part.classList.add("hidden");
+        }
+      });
+
+      const selectedIds = new Set(data.ids);
+      document.querySelectorAll(".diagram-part, .diagram-label").forEach(part => {
+        if (!selectedIds.has(part.id)) part.classList.add("dim");
+      });
+
+      data.ids.forEach(id => {
+        const part = document.getElementById(id);
+        if (!part) return;
+        part.classList.remove("hidden", "dim");
+        if (id.startsWith("area-")) part.classList.add("focus-area");
+        if (id.startsWith("line-")) part.classList.add("focus-line");
+      });
+
+      els.diagramBadge.textContent = data.badge;
+      els.diagramNote.textContent = data.note;
+    }
+
+    els.modeButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        els.modeButtons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        state.mode = button.dataset.mode;
+        buildDeck();
+      });
+    });
+
+    els.nextBtn.addEventListener("click", nextQuestion);
+    els.restartBtn.addEventListener("click", buildDeck);
+    els.againBtn.addEventListener("click", buildDeck);
+
+    buildDeck();
+  </script>
+</body>
+</html>

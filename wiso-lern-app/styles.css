@@ -1,0 +1,476 @@
+:root {
+  color-scheme: light;
+  --ink: #18212f;
+  --muted: #607086;
+  --line: #d9e0e8;
+  --paper: #f6f8fb;
+  --white: #ffffff;
+  --blue: #2563eb;
+  --teal: #0f766e;
+  --amber: #b45309;
+  --rose: #be123c;
+  --green: #15803d;
+  --shadow: 0 18px 45px rgba(26, 39, 63, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding-bottom: 5rem;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 34rem),
+    linear-gradient(135deg, #f7fbff 0%, #eef4f1 48%, #f8f4ef 100%);
+}
+
+.trainer-switcher {
+  position: fixed;
+  left: 50%;
+  bottom: 0.85rem;
+  z-index: 20;
+  transform: translateX(-50%);
+  width: min(43rem, calc(100% - 1.4rem));
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 36px rgba(26, 39, 63, 0.16);
+  backdrop-filter: blur(14px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+.trainer-switcher a {
+  min-height: 2.55rem;
+  border-radius: 0.4rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+}
+
+.trainer-switcher a:hover,
+.trainer-switcher a[aria-current="page"] {
+  background: var(--blue);
+  color: var(--white);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 19rem 1fr;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 1.25rem;
+  background: rgba(255, 255, 255, 0.86);
+  border-right: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-mark {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 800;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.brand p,
+.eyebrow,
+.summary-panel p,
+.term-card p,
+.quiz-meta,
+.small-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.topic-nav {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.topic-button {
+  width: 100%;
+  min-height: 3.2rem;
+  padding: 0.75rem 0.85rem;
+  text-align: left;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.topic-button:hover,
+.topic-button.active {
+  background: #e8eef9;
+}
+
+.topic-number {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.progress-box {
+  margin-top: auto;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress-track {
+  height: 0.55rem;
+  background: #dce5ef;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+  transition: width 0.25s ease;
+}
+
+.main {
+  padding: 1.4rem;
+}
+
+.hero {
+  min-height: 13rem;
+  padding: clamp(1.25rem, 3vw, 2.3rem);
+  border-radius: 0.7rem;
+  color: var(--white);
+  background:
+    linear-gradient(90deg, rgba(14, 27, 47, 0.88), rgba(14, 27, 47, 0.44)),
+    url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1600&q=80")
+      center / cover;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.hero h2 {
+  max-width: 48rem;
+  margin: 0.35rem 0 0;
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 1.02;
+}
+
+.hero .eyebrow {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.view-tab {
+  min-height: 2.55rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.view-tab.active {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.content-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 35px rgba(26, 39, 63, 0.08);
+}
+
+.primary-panel,
+#cardsView,
+#quizView,
+#practiceView {
+  padding: clamp(1rem, 2.4vw, 1.65rem);
+}
+
+.summary-panel {
+  position: sticky;
+  top: 1.2rem;
+  padding: 1rem;
+}
+
+.summary-panel h3,
+.lesson h3,
+.quiz-title,
+.practice-title {
+  margin: 0 0 0.75rem;
+}
+
+.lesson-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.lesson h3 {
+  font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: #e7f7f4;
+  color: var(--teal);
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+.lesson p {
+  margin: 0 0 1rem;
+  line-height: 1.7;
+}
+
+.definition-grid,
+.card-grid,
+.practice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.info-card,
+.term-card,
+.practice-card {
+  min-height: 8.5rem;
+  padding: 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--white);
+}
+
+.info-card strong,
+.term-card strong {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.term-card {
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.term-card:hover {
+  transform: translateY(-2px);
+  border-color: #9bb5de;
+}
+
+.card-answer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  display: none;
+}
+
+.term-card.revealed .card-answer {
+  display: block;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.primary-button,
+.ghost-button,
+.choice-button {
+  min-height: 2.7rem;
+  padding: 0 0.9rem;
+  border-radius: 0.45rem;
+  font-weight: 800;
+}
+
+.primary-button {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.ghost-button,
+.choice-button {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.choice-list {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.choice-button {
+  width: 100%;
+  text-align: left;
+}
+
+.choice-button.correct {
+  border-color: var(--green);
+  background: #e8f8ee;
+}
+
+.choice-button.wrong {
+  border-color: var(--rose);
+  background: #fff0f3;
+}
+
+.feedback {
+  min-height: 3rem;
+  margin-top: 1rem;
+  padding: 0.85rem;
+  border-radius: 0.5rem;
+  background: #eef5ff;
+  color: #21476f;
+}
+
+.formula-strip {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.formula {
+  padding: 0.85rem;
+  border-left: 4px solid var(--amber);
+  background: #fff7ed;
+}
+
+.practice-card select {
+  width: 100%;
+  min-height: 2.6rem;
+  margin-top: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--white);
+  padding: 0 0.7rem;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 0.8rem;
+  }
+
+  .hero {
+    min-height: 19rem;
+  }
+
+  .definition-grid,
+  .card-grid,
+  .practice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topic-button {
+    min-height: 2.8rem;
+  }
+
+  .trainer-switcher {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

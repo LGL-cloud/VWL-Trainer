@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marktmodell Trainer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="topbar" aria-label="Aufgabe">
+        <div>
+          <p class="eyebrow">PM-Diagramm und lineare Marktmodelle</p>
+          <h1>Marktmodell Trainer</h1>
+        </div>
+        <div class="actions">
+          <button id="newTaskBtn" class="primary" type="button">Neue Aufgabe</button>
+          <button id="hintBtn" type="button">Tipp</button>
+          <button id="solutionBtn" type="button">Lösung</button>
+        </div>
+      </section>
+
+      <section class="task-band">
+        <div class="function-card demand">
+          <span>Nachfragefunktion</span>
+          <strong id="demandFunction">PN(x)=20-0,5x</strong>
+        </div>
+        <div class="function-card supply">
+          <span>Angebotsfunktion</span>
+          <strong id="supplyFunction">PA(x)=2+0,25x</strong>
+        </div>
+        <div class="mode-panel" aria-label="Einstellungen">
+          <label>
+            Modus
+            <select id="modeSelect">
+              <option value="guided">geführt</option>
+              <option value="exam">Prüfung</option>
+            </select>
+          </label>
+          <label>
+            Rundung
+            <select id="roundSelect">
+              <option value="2">2 Nachkommastellen</option>
+              <option value="1">1 Nachkommastelle</option>
+              <option value="0">ganze Zahlen</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="left-panel">
+          <div class="panel-head">
+            <h2>Gesuchte Größen</h2>
+            <button id="checkBtn" class="primary" type="button">Prüfen</button>
+          </div>
+          <form id="answerForm" class="answer-grid"></form>
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+        </aside>
+
+        <section class="diagram-panel">
+          <div class="panel-head">
+            <h2>PM-Diagramm</h2>
+            <div class="legend" aria-label="Legende">
+              <span class="legend-demand">Nachfrage</span>
+              <span class="legend-supply">Angebot</span>
+            </div>
+          </div>
+          <canvas id="chart" width="920" height="560" aria-label="Preis-Mengen-Diagramm"></canvas>
+        </section>
+      </section>
+
+      <section class="lower-grid">
+        <article class="table-panel">
+          <div class="panel-head">
+            <h2>Excel-Tabelle</h2>
+            <span id="tableRange"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="valueTable"></table>
+          </div>
+        </article>
+
+        <article class="method-panel">
+          <h2>Rechenwege</h2>
+          <div id="steps" class="steps"></div>
+        </article>
+      </section>
+    </main>
+
+    <nav class="trainer-switcher" aria-label="Trainer wechseln">
+      <a href="../wiso-lern-app/index.html">WiSo</a>
+      <a aria-current="page" href="./index.html">Marktmodell</a>
+      <a href="../preis-mengen-quiz-app/index.html">Preis-Mengen</a>
+      <a href="../vwl-kurventrainer/index.html">Kurven</a>
+    </nav>
+
+    <script src="app.js"></script>
+  </body>
+</html>
